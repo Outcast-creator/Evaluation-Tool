@@ -1,0 +1,150 @@
+!DOCTYPE html>
+<html>
+<head>
+  <title>Evaluation Tool</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+    }
+
+    h2 {
+      margin-top: 30px;
+    }
+
+    .question {
+      margin-bottom: 15px;
+    }
+
+    .stars span {
+      font-size: 25px;
+      cursor: pointer;
+      color: gray;
+    }
+
+    .stars span.active {
+      color: gold;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Evaluation Tool</h1>
+
+<!-- CONTENT -->
+<h2>Content</h2>
+
+<div class="question">
+  <p>Content is clear</p>
+  <div class="stars" data-category="content">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<div class="question">
+  <p>Content is well-organized</p>
+  <div class="stars" data-category="content">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<!-- INTERACTION -->
+<h2>Interaction</h2>
+
+<div class="question">
+  <p>I can participate actively</p>
+  <div class="stars" data-category="interaction">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<div class="question">
+  <p>Feedback is helpful</p>
+  <div class="stars" data-category="interaction">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<!-- ACCESS -->
+<h2>Access</h2>
+
+<div class="question">
+  <p>Easy to access materials</p>
+  <div class="stars" data-category="access">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<div class="question">
+  <p>Platform is easy to use</p>
+  <div class="stars" data-category="access">
+    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+  </div>
+</div>
+
+<button onclick="calculateScore()">Submit</button>
+
+<h3 id="result"></h3>
+
+<script>
+let allRatings = [];
+
+document.querySelectorAll(".stars").forEach(group => {
+  let stars = group.querySelectorAll("span");
+
+  stars.forEach((star, index) => {
+    star.addEventListener("click", () => {
+
+      stars.forEach(s => s.classList.remove("active"));
+      for (let i = 0; i <= index; i++) {
+        stars[i].classList.add("active");
+      }
+
+      group.setAttribute("data-score", index + 1);
+    });
+  });
+});
+
+function calculateScore() {
+  let categories = {
+    content: [],
+    interaction: [],
+    access: []
+  };
+
+  document.querySelectorAll(".stars").forEach(group => {
+    let score = group.getAttribute("data-score");
+    let category = group.dataset.category;
+
+    if (score) {
+      categories[category].push(Number(score));
+    }
+  });
+
+  function avg(arr) {
+    if (arr.length === 0) return 0;
+    return arr.reduce((a, b) => a + b, 0) / arr.length;
+  }
+
+  let contentAvg = avg(categories.content);
+  let interactionAvg = avg(categories.interaction);
+  let accessAvg = avg(categories.access);
+
+  let overall = (contentAvg + interactionAvg + accessAvg) / 3;
+
+  document.getElementById("result").innerHTML =
+    `Content: ${contentAvg.toFixed(2)} ⭐<br>
+     Interaction: ${interactionAvg.toFixed(2)} ⭐<br>
+     Access: ${accessAvg.toFixed(2)} ⭐<br><br>
+     <strong>Overall: ${overall.toFixed(2)} ⭐</strong>`;
+}
+</script>
+
+</body>
+</html>
